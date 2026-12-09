@@ -1,10 +1,11 @@
-﻿Use DataDict.pkg
+﻿
+Use DataDict.pkg
 
 Open liga
 Open equipo
 
 Class cligaDataDictionary is a DataDictionary
-    
+
     Procedure Construct_Object
         Forward Send Construct_Object
         Set Main_File to liga.File_Number
@@ -15,6 +16,26 @@ Class cligaDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
+
+        // Proteccion de la clave primaria
+        Set Protect_Key_State to True
+        Set Key_Field_State Field liga.ID to True
+
+        // Proteccion del nombre
+        Set Field_Option Field liga.Nombre DD_DISPLAYONLY to True
+
+        // Campos de texto obligatorios
+        Set Field_Option Field liga.Nombre DD_REQUIRED to True
+        Set Field_Option Field liga.Pais DD_REQUIRED to True
+
+    End_Procedure
+
+    // Valores predeterminados de los campos numericos
+    Procedure Field_Defaults
+        Forward Send Field_Defaults
+
+        Set Field_Changed_Value Field liga.Equipos to 0
+        Set Field_Changed_Value Field liga.EquiposMax to 20
 
     End_Procedure
 

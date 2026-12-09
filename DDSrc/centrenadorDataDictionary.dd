@@ -1,20 +1,57 @@
-﻿Use DataDict.pkg
+﻿
+Use DataDict.pkg
+Use DDValTbl.pkg
 
 Open entrenador
 Open equipo
 
+// Tabla de validacion de nacionalidades
+Object oNacionalidadEntrenador is a CodeValidationTable
+    Set Type_Value to "NACION"
+    Set Allow_Blank_State to True
+End_Object
+
 Class centrenadorDataDictionary is a DataDictionary
-    
+
     Procedure Construct_Object
         Forward Send Construct_Object
         Set Main_File to entrenador.File_Number
 
         Set Add_Server_File to equipo.File_Number
 
+        // Permitir entrenadores sin equipo
+        Set ParentNullAllowed equipo.File_Number to True
+
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
+
+        // Proteccion de la clave primaria
+        Set Protect_Key_State to True
+        Set Key_Field_State Field entrenador.ID to True
+
+        // Proteccion del nombre y apellido
+        Set Field_Option Field entrenador.Nombre DD_DISPLAYONLY to True
+        Set Field_Option Field entrenador.Apellido DD_DISPLAYONLY to True
+
+        // Campos obligatorios
+        Set Field_Option Field entrenador.Nombre DD_REQUIRED to True
+        Set Field_Option Field entrenador.Apellido DD_REQUIRED to True
+
+        // Validacion de la nacionalidad
+        Set Field_Value_Table Field entrenador.Nacionalidad to oNacionalidadEntrenador
+
+    End_Procedure
+
+    // Guardar NULL cuando el entrenador no tiene equipo
+    Procedure Save_Main_File
+
+        If (entrenador.EquipoID = 0) Begin
+            Set_Attribute DF_FIELD_IS_NULL of entrenador.File_Number 5 to True
+        End
+
+        Forward Send Save_Main_File
 
     End_Procedure
 

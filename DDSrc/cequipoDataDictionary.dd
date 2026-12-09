@@ -1,4 +1,5 @@
-﻿Use DataDict.pkg
+﻿
+Use DataDict.pkg
 
 Open equipo
 Open entrenador
@@ -6,7 +7,7 @@ Open jugador
 Open liga
 
 Class cequipoDataDictionary is a DataDictionary
-    
+
     Procedure Construct_Object
         Forward Send Construct_Object
         Set Main_File to equipo.File_Number
@@ -20,6 +21,19 @@ Class cequipoDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
+
+        // Proteccion de la clave primaria
+        Set Protect_Key_State to True
+        Set Key_Field_State Field equipo.ID to True
+
+        // Proteccion del nombre
+        Set Field_Option Field equipo.Nombre DD_DISPLAYONLY to True
+
+        // Campos obligatorios
+        Set Field_Option Field equipo.Nombre DD_REQUIRED to True
+
+        // La liga asociada es obligatoria
+        Set ParentNullAllowed liga.File_Number to False
 
     End_Procedure
 

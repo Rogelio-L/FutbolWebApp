@@ -1,11 +1,12 @@
-﻿Use DataDict.pkg
+﻿
+Use DataDict.pkg
 
 Open jugadorposicion
 Open jugador
 Open posicion
 
 Class cjugadorposicionDataDictionary is a DataDictionary
-    
+
     Procedure Construct_Object
         Forward Send Construct_Object
         Set Main_File to jugadorposicion.File_Number
@@ -17,6 +18,14 @@ Class cjugadorposicionDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
+
+        // Proteccion de la clave primaria
+        Set Protect_Key_State to True
+        Set Key_Field_State Field jugadorposicion.ID to True
+
+        // Relaciones obligatorias
+        Set ParentNullAllowed jugador.File_Number to False
+        Set ParentNullAllowed posicion.File_Number to False
 
     End_Procedure
 

@@ -4,10 +4,17 @@ Open posicion
 Open jugadorposicion
 
 Class cposicionDataDictionary is a DataDictionary
-    
+
     Procedure Construct_Object
         Forward Send Construct_Object
-        Set Main_File to posicion.File_Number
+                Set Main_File to posicion.File_Number
+// Proteccion de la clave primaria
+Set Protect_Key_State to True
+Set Key_Field_State Field posicion.ID to True
+// Proteccion del nombre
+Set Field_Option Field posicion.Nombre DD_DISPLAYONLY to True
+// Campos obligatorios
+Set Field_Option Field posicion.Nombre DD_REQUIRED to True
 
         Set Add_Client_File to jugadorposicion.File_Number
 
