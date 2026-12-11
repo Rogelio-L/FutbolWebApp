@@ -107,6 +107,17 @@ Object oWebApp is a cWebApp
                                 Send NavigatePath
                         End_Procedure
                     End_Object
+
+                    Object oEditarPosicionesdeljugadorItem1 is a cWebMenuItem
+                        Set psCaption to "Editar Posiciones del jugador"
+
+                        WebRegisterPath ntNavigateBegin oSelectJugadorPosicion
+
+                        Procedure OnClick
+                            Forward Send OnClick
+                                Send NavigatePath
+                        End_Procedure
+                    End_Object
                 End_Object
 
                 Object oSignOut_itm is a cWebMenuItem
@@ -202,6 +213,7 @@ Object oWebApp is a cWebApp
     Use SelectEntrenador.wo
     Use ZoomJugador.wo
     Use SelectJugador.wo
+    Use SelectJugadorPosicion.wo
     Set phoDefaultView to oDashboard
 
 End_Object

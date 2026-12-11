@@ -1,5 +1,4 @@
-﻿
- // C:\DataFlex Projects\FutbolWebApp\AppSrc\ZoomJugador.wo
+﻿// C:\DataFlex Projects\FutbolWebApp\AppSrc\ZoomJugador.wo
 // Jugador
 //
 
@@ -10,10 +9,14 @@ Use cWebMenuItem.pkg
 Use cWebForm.pkg
 Use cWebButton.pkg
 Use cWebCombo.pkg
+Use cWebList.pkg
+Use cWebColumn.pkg
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
 Use cjugadorDataDictionary.dd
+Use cposicionDataDictionary.dd
+Use cjugadorposicionDataDictionary.dd
 
 Object oZoomJugador is a cWebView
     Set piColumnCount to 12
@@ -24,6 +27,7 @@ Object oZoomJugador is a cWebView
     Set Verify_Save_Msg to 0
     Set piMaxWidth to 1024
 
+    // Data Dictionaries
     Object oliga_DD is a cligaDataDictionary
     End_Object
 
@@ -33,6 +37,15 @@ Object oZoomJugador is a cWebView
 
     Object ojugador_DD is a cjugadorDataDictionary
         Set DDO_Server to oequipo_DD
+    End_Object
+
+    Object oposicion_DD is a cposicionDataDictionary
+    End_Object
+
+    Object ojugadorposicion_DD is a cjugadorposicionDataDictionary
+        Set DDO_Server to ojugador_DD
+        Set DDO_Server to oposicion_DD
+        Set Constrain_File to jugador.File_Number
     End_Object
 
     Set Main_DD to ojugador_DD
@@ -75,24 +88,59 @@ Object oZoomJugador is a cWebView
             Set psLabel to "Equipo"
             Set pbPromptButton to True
 
-            // ToDo: Fill in the from-child parent Select view object name for navigate forward
-            // WebRegisterPath ntNavigateForward oSelectView
-
             Procedure OnPrompt
                 Send NavigatePath
             End_Procedure
         End_Object
 
-        Object oVerPosicionesBtn is a cWebButton
+        // Boton para editar las posiciones
+        Object oEditarPosicionesBtn is a cWebButton
             Set piColumnSpan to 12
             Set piColumnIndex to 0
-            Set psCaption to "Ver posiciones"
+            Set psCaption to "Editar Posiciones"
 
-            WebRegisterPath ntNavigateForward oSelectPosicion
+            WebRegisterPath ntNavigateForward oSelectJugadorPosicion
 
             Procedure OnClick
+                Boolean bHasRecord
+
+                Get HasRecord of ojugador_DD to bHasRecord
+
+                If (not(bHasRecord)) Begin
+                    Send ShowInfoBox "Primero debes guardar el jugador."
+                    Procedure_Return
+                End
+
                 Send NavigatePath
             End_Procedure
+
+            // Actualizar las posiciones al regresar
+            Procedure OnNavigateBack Handle hoCallback tWebNavigateData NavigateData
+                Forward Send OnNavigateBack hoCallback NavigateData
+
+                Send ActualizarPosiciones
+            End_Procedure
+
+        End_Object
+
+        // Lista de posiciones del jugador
+        Object oListaPosicionesJugador is a cWebList
+            Set Server to ojugadorposicion_DD
+            Set piColumnSpan to 12
+            Set piColumnIndex to 0
+            Set piHeight to 200
+            Set pbShowHeader to True
+            Set pbDataAware to True
+            Set piOrdering to 2
+
+            WebSetResponsive piColumnSpan rmMobile to 4
+
+            Object oposicionNombre is a cWebColumn
+                Entry_Item posicion.Nombre
+                Set psCaption to "Posiciones del jugador"
+                Set piWidth to 200
+            End_Object
+
         End_Object
 
     End_Object
@@ -135,10 +183,16 @@ Object oZoomJugador is a cWebView
 
             Procedure OnClick
                 Send RefreshRecord
+                Send ActualizarPosiciones
             End_Procedure
         End_Object
 
     End_Object
+
+    // Actualizar la lista de posiciones
+    Procedure ActualizarPosiciones
+        Send RefreshListFromDD of oListaPosicionesJugador
+    End_Procedure
 
     Procedure SetActionButtons
         tWebNavigateData NavigateData
@@ -166,16 +220,19 @@ Object oZoomJugador is a cWebView
     End_Procedure
 
     Procedure OnViewSaved Handle hoServer Boolean bChanged
-        // Cerrar después de guardar
+        // Cerrar despues de guardar
         Send NavigateClose Self
     End_Procedure
 
-    // Cerrar la vista después de eliminar
+    // Cerrar la vista despues de eliminar
     Procedure OnViewDeleted Handle hoDDO
         Send NavigateClose Self
     End_Procedure
 
     Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
+
+        Forward Send OnNavigateForward NavigateData hoInvokingView hoInvokingObject
+
         Case Begin
             Case (NavigateData.eNavigateType = nfFromMain)
                 Case Break
@@ -192,6 +249,7 @@ Object oZoomJugador is a cWebView
         Case End
 
         Send SetActionButtons
+        Send ActualizarPosiciones
 
     End_Procedure
 
