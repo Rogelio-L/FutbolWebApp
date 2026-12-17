@@ -1,0 +1,257 @@
+﻿// SubirFiles.wo
+// Gestion de archivos PDF
+// DataFlex 25.0
+
+Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebGroup.pkg
+Use cWebFileUploadButton.pkg
+Use cWebDragDropFileHelper.pkg
+
+
+Object oSubirFiles is a cWebView
+
+    Set psCaption to "Gestion de archivos PDF"
+    Set piColumnCount to 12
+    Set piMaxWidth to 1100
+    Set pbShowCaption to True
+
+
+    // ==========================================
+    // OBTENER RUTA DE DESTINO
+    // ==========================================
+
+    Function RutaDestino String sCarpeta String sFileName Returns String
+
+        Handle hoWorkspace
+        String sRoot
+        String sPath
+
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Get psDataPath of hoWorkspace to sRoot
+
+        If (Right(sRoot, 1) <> "\") Begin
+            Move (sRoot + "\") to sRoot
+        End
+
+        Move (sRoot + "Uploads\" + sCarpeta + "\" + sFileName) to sPath
+
+        Function_Return sPath
+
+    End_Function
+
+
+    // ==========================================
+    // VALIDAR EXTENSION DEL ARCHIVO
+    // ==========================================
+
+    Function EsPDF String sFileName Returns Boolean
+
+        Boolean bPDF
+
+        Move False to bPDF
+
+        If (Lowercase(Right(Trim(sFileName), 4)) = ".pdf") Begin
+            Move True to bPDF
+        End
+
+        Function_Return bPDF
+
+    End_Function
+
+
+    // ==========================================
+    // PROCEDIMIENTO DE CONFIRMACION
+    // ==========================================
+
+    Procedure ConfirmarSubida String sFileName
+
+        Send ShowInfoBox of ghoWebApp ;
+            ("Archivo PDF guardado correctamente: " + sFileName) ;
+            "Subida completada"
+
+    End_Procedure
+
+
+    // ==========================================
+    // PANEL PRINCIPAL
+    // ==========================================
+
+    Object oWebMainPanel is a cWebPanel
+
+        Set piColumnCount to 12
+
+
+        // ======================================
+        // BOTON DE SUBIDA A BLANCO
+        // ======================================
+
+        Object oSubirPDF is a cWebFileUploadButton
+
+            Set psCaption to "Seleccionar PDF para Blanco"
+            Set piColumnSpan to 12
+            Set psAccept to ".pdf"
+            Set pbServerOnUploadFinished to True
+
+            Function OnFileUpload String sFileName BigInt iBytes String sMime Returns String
+
+                String sPath
+                Boolean bPDF
+
+                Get EsPDF of oSubirFiles sFileName to bPDF
+
+                If (not(bPDF)) Begin
+                    Function_Return ""
+                End
+
+                Get RutaDestino of oSubirFiles "blanco" sFileName to sPath
+
+                Function_Return sPath
+
+            End_Function
+
+
+            Procedure OnFileFinished String sFileName String sLocalPath
+
+                Forward Send OnFileFinished sFileName sLocalPath
+
+                Send ConfirmarSubida of oSubirFiles sFileName
+
+            End_Procedure
+
+        End_Object
+
+
+        // ======================================
+        // GRUPO BLANCO
+        // ======================================
+
+        Object oGrupoBlanco is a cWebGroup
+
+            Set psCaption to "CARPETA BLANCO"
+            Set piColumnSpan to 6
+            Set piHeight to 220
+            Set pbShowBorder to True
+
+        End_Object
+
+
+        // ======================================
+        // GRUPO NEGRO
+        // ======================================
+
+        Object oGrupoNegro is a cWebGroup
+
+            Set psCaption to "CARPETA NEGRO"
+            Set piColumnSpan to 6
+            Set piHeight to 220
+            Set pbShowBorder to True
+
+        End_Object
+
+    End_Object
+
+
+    // ==========================================
+    // AYUDANTE DE ARRASTRAR Y SOLTAR
+    // ==========================================
+
+    Object oFileDropHelper is a cWebDragDropFileHelper
+
+        Set pbMultiFile to True
+        Set psAccept to ".pdf"
+        Set pbServerOnUploadFinished to True
+
+
+        // ======================================
+        // DETERMINAR DESTINO DEL ARCHIVO
+        // ======================================
+
+        Function OnFileDrop String sFileName BigInt iBytes String sMime Handle hoDropTarget WebDropPosition eDropPosition Returns String
+
+            String sPath
+            Boolean bPDF
+
+            Get EsPDF of oSubirFiles sFileName to bPDF
+
+            If (not(bPDF)) Begin
+                Function_Return ""
+            End
+
+            If (hoDropTarget = oGrupoBlanco) Begin
+
+                Get RutaDestino of oSubirFiles "blanco" sFileName to sPath
+
+            End
+            Else If (hoDropTarget = oGrupoNegro) Begin
+
+                Get RutaDestino of oSubirFiles "negro" sFileName to sPath
+
+            End
+            Else Begin
+
+                Function_Return ""
+
+            End
+
+            Function_Return sPath
+
+        End_Function
+
+
+        // ======================================
+        // FINALIZAR SUBIDA
+        // ======================================
+
+        Procedure OnFileFinished String sFileName String sLocalPath
+
+            Forward Send OnFileFinished sFileName sLocalPath
+
+            Send ConfirmarSubida of oSubirFiles sFileName
+
+        End_Procedure
+
+    End_Object
+
+
+    // ==========================================
+    // REGISTRO DE CARPETAS Y ZONAS DE ARRASTRE
+    // ==========================================
+
+    Procedure End_Construct_Object
+
+        Handle hoWorkspace
+
+        String sRoot
+        String sUploads
+
+        Forward Send End_Construct_Object
+
+        // Obtener ruta de datos
+
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Get psDataPath of hoWorkspace to sRoot
+
+        If (Right(sRoot, 1) <> "\") Begin
+            Move (sRoot + "\") to sRoot
+        End
+
+        // Registrar carpeta de subida
+
+        Move (sRoot + "Uploads") to sUploads
+
+        Send RegisterUploadFolder of ghoWebResourceManager sUploads
+
+        // Registrar zona de arrastre BLANCO
+
+        Send RegisterDropTarget of oFileDropHelper ;
+            oGrupoBlanco C_WebDropOnControl
+
+        // Registrar zona de arrastre NEGRO
+
+        Send RegisterDropTarget of oFileDropHelper ;
+            oGrupoNegro C_WebDropOnControl
+
+    End_Procedure
+
+End_Object
